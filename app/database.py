@@ -64,6 +64,22 @@ async def get_subscribed_users() -> list[int]:
         return [row[0] for row in rows]
 
 
+async def get_stats() -> dict:
+    db = await get_db()
+    async with db:
+        cursor = await db.execute("SELECT COUNT(*) FROM users")
+        total_users = (await cursor.fetchone())[0]
+        cursor = await db.execute("SELECT COUNT(*) FROM users WHERE subscribed = 1")
+        subscribed_users = (await cursor.fetchone())[0]
+        cursor = await db.execute("SELECT COUNT(*) FROM notifications")
+        total_notifications = (await cursor.fetchone())[0]
+        return {
+            "total_users": total_users,
+            "subscribed_users": subscribed_users,
+            "total_notifications": total_notifications,
+        }
+
+
 async def log_notification(chat_id: int, event_type: str, message: str) -> None:
     db = await get_db()
     async with db:

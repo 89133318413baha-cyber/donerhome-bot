@@ -4,7 +4,7 @@ from aiohttp import web
 from aiogram import Bot
 from pydantic import BaseModel
 from app.config import settings
-from app.database import log_notification
+from app.database import log_notification, get_stats
 
 logger = logging.getLogger(__name__)
 
@@ -59,7 +59,15 @@ def create_api_app(bot: Bot) -> web.Application:
     async def handle_health(request: web.Request) -> web.Response:
         return web.json_response({"status": "ok"})
 
+    async def handle_status(request: web.Request) -> web.Response:
+        stats = await get_stats()
+        return web.json_response({
+            "status": "ok",
+            "stats": stats,
+        })
+
     app.router.add_post("/api/notify", handle_notify)
     app.router.add_get("/api/health", handle_health)
+    app.router.add_get("/api/status", handle_status)
 
     return app
